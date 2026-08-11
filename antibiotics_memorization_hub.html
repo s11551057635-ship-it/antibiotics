@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antibiotic Mastery Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .blur-recall {
+            filter: blur(5px);
+            background-color: #cbd5e1;
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .blur-recall:hover, .blur-recall.revealed {
+            filter: blur(0);
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-brand-500 rounded-xl text-white shadow-md">
+                        <i class="fa-solid fa-capsules text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white leading-none">PharmMaster</h1>
+                        <p class="text-xs text-brand-500 font-medium mt-0.5">Antibiotics & Antimicrobials Hub</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="hidden md:flex space-x-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+                    <button onclick="switchTab('study')" id="tab-btn-study" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-white bg-brand-600 shadow-sm transition">
+                        <i class="fa-solid fa-book-open mr-1.5"></i> Study Notes
+                    </button>
+                    <button onclick="switchTab('flashcards')" id="tab-btn-flashcards" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/50 transition">
+                        <i class="fa-solid fa-clone mr-1.5"></i> Flashcards
+                    </button>
+                    <button onclick="switchTab('matching')" id="tab-btn-matching" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/50 transition">
+                        <i class="fa-solid fa-puzzle-piece mr-1.5"></i> Match Game
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/50 transition">
+                        <i class="fa-solid fa-circle-question mr-1.5"></i> Quiz Mode
+                    </button>
+                    <button onclick="switchTab('matrix')" id="tab-btn-matrix" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/50 transition">
+                        <i class="fa-solid fa-table-cells mr-1.5"></i> High-Yield Matrix
+                    </button>
+                </nav>
+
+                <!-- Active Recall Mode Toggle -->
+                <div class="flex items-center space-x-2 bg-slate-800 py-1.5 px-3 rounded-lg border border-slate-700 text-xs">
+                    <span class="text-slate-300 font-medium hidden sm:inline">Active Recall Mask:</span>
+                    <button id="mask-toggle-btn" onclick="toggleRecallMask()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-1 px-2.5 rounded transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye-slash"></i>
+                        <span id="mask-btn-text">OFF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Bottom Bar -->
+        <div class="md:hidden flex justify-around bg-slate-950 border-t border-slate-800 p-2 text-xs">
+            <button onclick="switchTab('study')" id="mobile-tab-study" class="mobile-nav text-brand-500 flex flex-col items-center py-1">
+                <i class="fa-solid fa-book-open text-base mb-1"></i> Notes
+            </button>
+            <button onclick="switchTab('flashcards')" id="mobile-tab-flashcards" class="mobile-nav text-slate-400 flex flex-col items-center py-1">
+                <i class="fa-solid fa-clone text-base mb-1"></i> Cards
+            </button>
+            <button onclick="switchTab('matching')" id="mobile-tab-matching" class="mobile-nav text-slate-400 flex flex-col items-center py-1">
+                <i class="fa-solid fa-puzzle-piece text-base mb-1"></i> Match
+            </button>
+            <button onclick="switchTab('quiz')" id="mobile-tab-quiz" class="mobile-nav text-slate-400 flex flex-col items-center py-1">
+                <i class="fa-solid fa-circle-question text-base mb-1"></i> Quiz
+            </button>
+            <button onclick="switchTab('matrix')" id="mobile-tab-matrix" class="mobile-nav text-slate-400 flex flex-col items-center py-1">
+                <i class="fa-solid fa-table-cells text-base mb-1"></i> Matrix
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- TAB 1: STUDY NOTES / EXPLORER -->
+        <section id="view-study" class="tab-content space-y-6">
+            <!-- Header & Search -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-brand-600"></i> Interactive Pharmacology Notes
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Click on <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-xs font-semibold">masked facts</span> or toggle Active Recall to test your memory before revealing!
+                    </p>
+                </div>
+                <!-- Search bar & Category Filter -->
+                <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="study-search" oninput="filterStudyCards()" placeholder="Search drugs, side effects..." class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <select id="spectrum-filter" onchange="filterStudyCards()" class="py-2 px-3 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">All Spectra / Types</option>
+                        <option value="broad">Broad Spectrum</option>
+                        <option value="narrow">Narrow Spectrum</option>
+                        <option value="bactericidal">Bactericidal</option>
+                        <option value="bacteriostatic">Bacteriostatic</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Drug Cards Grid -->
+            <div id="study-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically Populated by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 2: FLASHCARDS DECK -->
+        <section id="view-flashcards" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-clone text-indigo-600"></i> Spaced Recall Flashcards
+                    </h2>
+                    <p class="text-sm text-slate-500">Flip cards to test high-yield drug features, toxicities, and key clinical pearls.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="flashcard-counter" class="text-sm font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">Card 1 / 10</span>
+                    <button onclick="shuffleFlashcards()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-sm font-semibold transition border border-indigo-200">
+                        <i class="fa-solid fa-shuffle mr-1"></i> Shuffle
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flashcard Display Box -->
+            <div class="max-w-xl mx-auto">
+                <div id="flashcard-element" class="perspective-1000 w-full h-80 cursor-pointer group" onclick="flipCard()">
+                    <div id="flashcard-inner" class="relative w-full h-full duration-500 transform-style-3d shadow-xl rounded-2xl border border-slate-200 bg-white">
+                        
+                        <!-- Front Face -->
+                        <div class="absolute w-full h-full backface-hidden p-8 flex flex-col justify-between rounded-2xl bg-gradient-to-br from-white to-slate-50">
+                            <div class="flex justify-between items-center">
+                                <span id="fc-category-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-brand-100 text-brand-700 uppercase tracking-wider">Drug Class</span>
+                                <span class="text-xs text-slate-400 font-medium">Click card to flip <i class="fa-solid fa-rotate text-brand-500 ml-1"></i></span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <h3 id="fc-front-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Gentamicin</h3>
+                                <p id="fc-front-subtitle" class="text-sm text-slate-500 italic">Aminoglycoside Antibiotic</p>
+                            </div>
+                            <div class="text-center text-xs text-slate-400">
+                                <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> Prompt: High-yield features, adverse effects & clinical monitoring
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 p-6 flex flex-col justify-between rounded-2xl bg-slate-900 text-white overflow-y-auto custom-scrollbar">
+                            <div>
+                                <div class="flex justify-between items-center pb-2 border-b border-slate-800 mb-3">
+                                    <h4 id="fc-back-title" class="font-bold text-brand-400 text-lg">Gentamicin Key Facts</h4>
+                                    <span id="fc-type-badge" class="text-xs px-2 py-0.5 bg-slate-800 text-emerald-400 font-mono rounded">Bactericidal</span>
+                                </div>
+                                <div id="fc-back-content" class="text-sm text-slate-300 space-y-2">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-800 text-center text-xs text-slate-400">
+                                Click anywhere on card to flip back
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex items-center justify-between mt-6 px-4">
+                    <button onclick="prevFlashcard()" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Previous
+                    </button>
+                    <div class="flex gap-2">
+                        <button onclick="markCardMastery(false)" class="px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-semibold border border-rose-200 transition">
+                            <i class="fa-solid fa-xmark mr-1"></i> Hard
+                        </button>
+                        <button onclick="markCardMastery(true)" class="px-3 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-xl text-xs font-semibold border border-emerald-200 transition">
+                            <i class="fa-solid fa-check mr-1"></i> Got It!
+                        </button>
+                    </div>
+                    <button onclick="nextFlashcard()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                        Next <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: MATCHING GAME -->
+        <section id="view-matching" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-puzzle-piece text-emerald-600"></i> Pharmacology Match Challenge
+                    </h2>
+                    <p class="text-sm text-slate-500">Connect the Antibiotic/Class on the left with its signature toxicity or feature on the right!</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-sm font-semibold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-200">
+                        Score: <span id="match-score">0</span> / <span id="match-total">0</span>
+                    </div>
+                    <button onclick="initMatchGame()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold shadow-sm transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reset Game
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Board Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <!-- Left Column: Drugs -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Antibiotic / Class</h3>
+                    <div id="match-drugs-list" class="space-y-2.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Features/Toxicities -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Toxicity / Special Characteristic</h3>
+                    <div id="match-targets-list" class="space-y-2.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: QUIZ MODE -->
+        <section id="view-quiz" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-purple-600"></i> High-Yield Practice Exam
+                    </h2>
+                    <p class="text-sm text-slate-500">Test your exam-readiness with high-frequency clinical scenarios and core concepts.</p>
+                </div>
+                <button onclick="restartQuiz()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold shadow-sm transition">
+                    <i class="fa-solid fa-rotate-right mr-1 font-semibold"></i> Restart Quiz
+                </button>
+            </div>
+
+            <!-- Quiz Container Card -->
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8">
+                <!-- Quiz Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                        <span id="quiz-question-num">Question 1 of 10</span>
+                        <span id="quiz-score-display">Score: 0</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                        <div id="quiz-progress-bar" class="bg-purple-600 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Text -->
+                <div class="mb-6">
+                    <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                        Which antibiotic is associated with aplastic anaemia, leading to its restricted clinical use?
+                    </h3>
+                </div>
+
+                <!-- Multiple Choice Options -->
+                <div id="quiz-options-container" class="space-y-3 mb-6">
+                    <!-- Dynamic Buttons -->
+                </div>
+
+                <!-- Feedback / Explanation Box -->
+                <div id="quiz-explanation" class="hidden p-4 rounded-xl border mb-6 text-sm">
+                    <!-- Dynamic Feedback -->
+                </div>
+
+                <!-- Next Question Button -->
+                <div class="flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition flex items-center gap-2">
+                        Continue <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: HIGH-YIELD MATRIX -->
+        <section id="view-matrix" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-table-cells text-amber-600"></i> Complete Comparison Matrix
+                    </h2>
+                    <p class="text-sm text-slate-500">Side-by-side comparative table for rapid revision before exams.</p>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white uppercase text-[11px] tracking-wider">
+                                <th class="py-3.5 px-4 font-bold border-b border-slate-800">Drug / Class</th>
+                                <th class="py-3.5 px-4 font-bold border-b border-slate-800">Mechanism of Action</th>
+                                <th class="py-3.5 px-4 font-bold border-b border-slate-800">Spectrum & Action</th>
+                                <th class="py-3.5 px-4 font-bold border-b border-slate-800">Key Indications</th>
+                                <th class="py-3.5 px-4 font-bold border-b border-slate-800">Toxicities & Side Effects</th>
+                                <th class="py-3.5 px-4 font-bold border-b border-slate-800">Crucial Exam Pearls</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-table-body" class="divide-y divide-slate-200 text-slate-700 font-medium">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 text-center py-4 text-xs mt-auto">
+        <p>Pharmacology Memorization Module • Designed for Medical & Pharmacy Students</p>
+    </footer>
+
+    <script>
+        /* -------------------------------------------------------------
+           DATA MODEL: All Antibiotic Classes & Drugs from lecture notes
+           ------------------------------------------------------------- */
+        const antibioticData = [
+            {
+                id: 'quinolones',
+                title: 'Quinolones (Nalidixic Acid)',
+                category: 'DNA Gyrase Inhibitors',
+                spectrum: 'narrow',
+                action: 'bactericidal',
+                mechanism: 'Inhibits DNA gyrase -> DNA does not coil/supercoil.',
+                keyDrugs: ['Nalidixic Acid'],
+                spectrumDetail: 'Only active against Gram-Negative Rods (GNR). Synthetic agent.',
+                indications: ['Urinary Tract Infections (UTIs) ONLY.'],
+                toxicities: ['Toxic CNS problems.'],
+                specialNotes: 'Early synthetic agent. Very narrow clinical scope (GNR & UTI only).'
+            },
+            {
+                id: 'fluoroquinolones',
+                title: 'Fluoroquinolones',
+                category: 'DNA Gyrase Inhibitors',
+                spectrum: 'broad',
+                action: 'bactericidal',
+                mechanism: 'Inhibits DNA gyrase and Topoisomerase IV.',
+                keyDrugs: ['Ciprofloxacin', 'Ofloxacin'],
+                spectrumDetail: 'Broad spectrum (Gram-negative rods, Pseudomonas, Staph).',
+                indications: ['UTIs', 'Gonorrhoea', 'Staph infections', 'Respiratory Tract Infections (RTI - GNR & Pseudomonas)', 'Prophylaxis'],
+                toxicities: ['CNS toxicity', 'Kidney toxicity'],
+                specialNotes: 'Significant resistance developing worldwide.'
+            },
+            {
+                id: 'aminoglycosides-gen',
+                title: 'Aminoglycosides (Overview)',
+                category: 'Protein Synthesis Inhibitors',
+                spectrum: 'broad',
+                action: 'bactericidal',
+                mechanism: 'Binds bacterial ribosome (30S subunit) to disrupt protein synthesis.',
+                keyDrugs: ['Streptomycin', 'Neomycin', 'Kanamycin', 'Gentamicin', 'Tobramycin', 'Amikacin'],
+                spectrumDetail: 'Broad spectrum. NOTE: Anaerobes are RESISTANT!',
+                indications: ['Severe systemic Gram-negative infections.'],
+                toxicities: ['Ototoxicity (hearing loss/tinnitus)', 'Nephrotoxicity (kidney damage)'],
+                specialNotes: 'Complicated chemical structures (can be chemically modified). Bactericidal protein synthesis inhibitor.'
+            },
+            {
+                id: 'gentamicin',
+                title: 'Gentamicin (Aminoglycoside)',
+                category: 'Aminoglycosides',
+                spectrum: 'broad',
+                action: 'bactericidal',
+                mechanism: 'Ribosomal 30S inhibition.',
+                keyDrugs: ['Gentamicin'],
+                spectrumDetail: 'Broad spectrum, but many Pseudomonas strains are now resistant.',
+                indications: ['Treatment of severe systemic infections.'],
+                toxicities: ['Ototoxicity', 'Nephrotoxicity'],
+                specialNotes: 'Administered parenterally. MUST assay blood levels in patients to avoid severe toxicity!'
+            },
+            {
+                id: 'gentamicin-resistant-aminos',
+                title: 'Tobramycin, Amikacin & Netilmicin',
+                category: 'Aminoglycosides',
+                spectrum: 'broad',
+                action: 'bactericidal',
+                mechanism: 'Ribosomal 30S inhibition.',
+                keyDrugs: ['Tobramycin', 'Amikacin', 'Netilmicin'],
+                spectrumDetail: 'Broad spectrum, reserved for resistant strains.',
+                indications: ['Gentamicin-resistant strains', 'Tobramycin is especially good against Pseudomonas (Ps)'],
+                toxicities: ['Ototoxicity', 'Nephrotoxicity'],
+                specialNotes: 'Modified aminoglycosides designed to overcome bacterial enzyme resistance to Gentamicin.'
+            },
+            {
+                id: 'tetracyclines',
+                title: 'Tetracyclines',
+                category: 'Protein Synthesis Inhibitors',
+                spectrum: 'broad',
+                action: 'bacteriostatic',
+                mechanism: 'Binds 30S ribosomal subunit to inhibit protein synthesis.',
+                keyDrugs: ['Tetracycline', 'Doxycycline'],
+                spectrumDetail: 'Broad spectrum - historically used in community for "blind therapy".',
+                indications: ['Cholera', 'Parasitic diseases', 'Zoonotic infections', 'Chlamydia', 'Other venereal infections'],
+                toxicities: ['Staining of teeth (discoloration)', 'Yeast overgrowth (superinfections)'],
+                specialNotes: 'Contraindicated: CANNOT be used for young children or in pregnancy due to bone/tooth binding! High resistance developed.'
+            },
+            {
+                id: 'chloramphenicol',
+                title: 'Chloramphenicol',
+                category: 'Protein Synthesis Inhibitors',
+                spectrum: 'broad',
+                action: 'bacteriostatic',
+                mechanism: 'Binds 50S ribosomal subunit to inhibit peptide bond formation.',
+                keyDrugs: ['Chloramphenicol'],
+                spectrumDetail: 'Broad spectrum.',
+                indications: ['Typhoid fever', 'Haemophilus meningitis', 'Resurgent use due to multi-drug resistance in other antibiotics.'],
+                toxicities: ['Aplastic anaemia (bone marrow suppression - life threatening)'],
+                specialNotes: 'Toxicity led to strictly restricted use. Used again now due to resistance problems with other drugs.'
+            },
+            {
+                id: 'erythromycin',
+                title: 'Erythromycin & Macrolides',
+                category: 'Macrolides',
+                spectrum: 'narrow',
+                action: 'bacteriostatic',
+                mechanism: 'Binds 50S ribosomal subunit.',
+                keyDrugs: ['Erythromycin', 'Azithromycin', 'Clarithromycin'],
+                spectrumDetail: 'Narrow spectrum.',
+                indications: ['Respiratory Tract Infections (RTI) - excellent for children', 'Legionella', 'Diphtheria', 'Campylobacter', 'Pertussis', 'Anaerobic infections'],
+                toxicities: ['Gastrointestinal upset', 'Much resistance developing'],
+                specialNotes: 'Great alternative for penicillin-allergic patients and pediatric RTIs.'
+            },
+            {
+                id: 'clindamycin',
+                title: 'Clindamycin',
+                category: 'Lincosamides',
+                spectrum: 'narrow',
+                action: 'bacteriostatic',
+                mechanism: 'Binds 50S ribosomal subunit.',
+                keyDrugs: ['Clindamycin'],
+                spectrumDetail: 'Good coverage against Anaerobes.',
+                indications: ['Severe anaerobic infections', 'Bone & joint infections'],
+                toxicities: ['Pseudomembranous colitis (PMC) caused by Clostridioides difficile overgrowth'],
+                specialNotes: 'Strong historical link to Pseudomembranous Colitis (PMC) has led to reduced routine use.'
+            },
+            {
+                id: 'sulphonamides-cotrimoxazole',
+                title: 'Sulphonamides & Trimethoprim (Cotrimoxazole)',
+                category: 'Folate Antimetabolites',
+                spectrum: 'broad',
+                action: 'bacteriostatic',
+                mechanism: 'Interferes with folic acid synthesis. Sulphonamides block dihydropteroate synthase; Trimethoprim blocks dihydrofolate reductase at a later stage.',
+                keyDrugs: ['Sulphonamides', 'Trimethoprim', 'Cotrimoxazole (Septrin)'],
+                spectrumDetail: 'Broad spectrum combination.',
+                indications: ['Respiratory Tract Infections (RTI)', 'Urinary Tract Infections (UTI)'],
+                toxicities: ['Sulphonamides can lead to stone formation in urinary tract (crystalluria)'],
+                specialNotes: 'Cotrimoxazole (Septrin) is a synergistic combination drug that blocks sequential steps in folate metabolism.'
+            }
+        ];
+
+        /* -------------------------------------------------------------
+           FLASHCARD QUESTIONS DECK
+           ------------------------------------------------------------- */
+        const flashcardsDeck = [
+            {
+                title: "Nalidixic Acid",
+                category: "Quinolones",
+                type: "Bactericidal",
+                prompt: "What is the mechanism, spectrum, indication & toxicity of Nalidixic Acid?",
+                content: "• <b>Mechanism:</b> Inhibits DNA gyrase (prevents coiling)<br>• <b>Type:</b> Synthetic agent<br>• <b>Spectrum:</b> ONLY Gram-Negative Rods (GNR)<br>• <b>Indication:</b> ONLY for UTIs<br>• <b>Toxicity:</b> Toxic CNS problems"
+            },
+            {
+                title: "Fluoroquinolones",
+                category: "Quinolones",
+                type: "Bactericidal",
+                prompt: "Name drugs, spectrum, indications & toxicities of Fluoroquinolones.",
+                content: "• <b>Drugs:</b> Ciprofloxacin, Ofloxacin<br>• <b>Spectrum:</b> Broad spectrum<br>• <b>Indications:</b> UTI, Gonorrhoea, Staph infections, RTI (GNR & Pseudomonas), Prophylaxis<br>• <b>Toxicities:</b> CNS & Kidney toxicity<br>• <b>Issue:</b> Resistance developing"
+            },
+            {
+                title: "Aminoglycosides Overview",
+                category: "Aminoglycosides",
+                type: "Bactericidal",
+                prompt: "Key properties, toxicities, and key resistance rule for Aminoglycosides?",
+                content: "• <b>Drugs:</b> Streptomycin, Neomycin, Kanamycin, Gentamicin, Tobramycin, Amikacin<br>• <b>Key Rule:</b> <span class='text-rose-400 font-bold'>Anaerobes are RESISTANT!</span><br>• <b>Toxicities:</b> Ototoxicity & Nephrotoxicity<br>• <b>Action:</b> Bactericidal (complicated structures that can be modified)"
+            },
+            {
+                title: "Gentamicin Clinical Pearls",
+                category: "Aminoglycosides",
+                type: "Bactericidal",
+                prompt: "How is Gentamicin administered and monitored? What if resistant?",
+                content: "• <b>Use:</b> Treatment of severe infections<br>• <b>Route:</b> Parenteral<br>• <b>Monitoring:</b> MUST assay level in patient's blood!<br>• <b>If Resistant:</b> Use Amikacin, Netilmicin, or Tobramycin (Tobramycin is great vs. Pseudomonas)"
+            },
+            {
+                title: "Tetracycline",
+                category: "Tetracyclines",
+                type: "Bacteriostatic",
+                prompt: "Indications, major contraindications & tooth toxicity of Tetracycline?",
+                content: "• <b>Spectrum:</b> Broad spectrum ('blind therapy' in community)<br>• <b>Indications:</b> Cholera, parasitic diseases, zoonotic infections, chlamydia, venereal infections<br>• <b>Toxicities:</b> <span class='text-amber-400 font-bold'>Staining of teeth</span>, yeast overgrowth<br>• <b>Contraindications:</b> Young children & Pregnancy!"
+            },
+            {
+                title: "Chloramphenicol",
+                category: "Chloramphenicol",
+                type: "Bacteriostatic",
+                prompt: "What severe toxicity restricted Chloramphenicol, and why is it used again?",
+                content: "• <b>Spectrum:</b> Broad spectrum<br>• <b>Severe Toxicity:</b> <span class='text-rose-400 font-bold'>Aplastic Anaemia</span><br>• <b>Indications:</b> Typhoid, Haemophilus meningitis<br>• <b>Resurgence:</b> Used again due to resistance problems with other modern drugs."
+            },
+            {
+                title: "Erythromycin & Macrolides",
+                category: "Macrolides",
+                type: "Bacteriostatic",
+                prompt: "Name macrolides, spectrum, target bugs, and pediatric usage.",
+                content: "• <b>Drugs:</b> Erythromycin, Azithromycin, Clarithromycin<br>• <b>Spectrum:</b> Narrow spectrum<br>• <b>Pediatrics:</b> Good for children with RTIs<br>• <b>Key Bugs:</b> Legionella, Diphtheria, Campylobacter, Pertussis, anaerobic infections"
+            },
+            {
+                title: "Clindamycin",
+                category: "Lincosamides",
+                type: "Bacteriostatic",
+                prompt: "What is Clindamycin best for, and what major gastrointestinal link reduced its use?",
+                content: "• <b>Spectrum:</b> Good for Anaerobes<br>• <b>Key Danger:</b> Linked to <span class='text-rose-400 font-bold'>Pseudomembranous Colitis (PMC)</span> caused by C. difficile<br>• <b>Result:</b> Reduced routine clinical use."
+            },
+            {
+                title: "Sulphonamides & Trimethoprim",
+                category: "Antimetabolites",
+                type: "Bacteriostatic",
+                prompt: "Mechanism of action, combined drug name, and kidney side effect?",
+                content: "• <b>Mechanism:</b> Interfere with folate metabolism (Trimethoprim acts at a later stage)<br>• <b>Combined Agent:</b> Cotrimoxazole (Septrin)<br>• <b>Indications:</b> RTI and UTI<br>• <b>Toxicity:</b> Sulphonamides can cause stone formation in urinary tract!"
+            }
+        ];
+
+        /* -------------------------------------------------------------
+           PRACTICE QUIZ QUESTIONS
+           ------------------------------------------------------------- */
+        const quizQuestions = [
+            {
+                question: "A patient prescribed Nalidixic Acid for a UTI asks why it cannot be used for her respiratory infection. What is the main reason?",
+                options: [
+                    "Nalidixic Acid is only active against Gram-Negative Rods and indicated ONLY for UTIs.",
+                    "Nalidixic Acid is bacteriostatic and too weak for chest infections.",
+                    "Nalidixic Acid causes severe aplastic anaemia in lung tissue.",
+                    "Nalidixic Acid is a broad-spectrum penicillin derivative."
+                ],
+                correct: 0,
+                explanation: "Nalidixic acid is a early synthetic quinolone that acts on DNA gyrase. It is narrow-spectrum, active only against GNRs, and clinically restricted ONLY to UTIs."
+            },
+            {
+                question: "Which class of antibiotics is completely ineffective against obligate anaerobic bacteria?",
+                options: [
+                    "Macrolides",
+                    "Aminoglycosides",
+                    "Tetracyclines",
+                    "Quinolones"
+                ],
+                correct: 1,
+                explanation: "Anaerobes are inherently resistant to Aminoglycosides because aminoglycoside transport into bacterial cells requires an oxygen-dependent active transport mechanism."
+            },
+            {
+                question: "A 6-year-old child presents with a bacterial infection. Which antibiotic class should BE AVOIDED due to the risk of permanent tooth staining?",
+                options: [
+                    "Macrolides (Erythromycin)",
+                    "Fluoroquinolones (Ciprofloxacin)",
+                    "Tetracyclines",
+                    "Sulphonamides"
+                ],
+                correct: 2,
+                explanation: "Tetracyclines bind to calcium in developing bone and teeth, causing permanent tooth discoloration and enamel hypoplasia. Thus, they are contraindicated in children and pregnancy."
+            },
+            {
+                question: "Why does Gentamicin therapy require routine monitoring/assay of patient blood levels?",
+                options: [
+                    "It degrades rapidly in daylight.",
+                    "To prevent life-threatening Ototoxicity and Nephrotoxicity.",
+                    "To prevent pseudomembranous colitis.",
+                    "To monitor for liver enzyme induction."
+                ],
+                correct: 1,
+                explanation: "Gentamicin has a narrow therapeutic index. Measuring therapeutic peak/trough blood concentrations prevents ototoxicity (irreversible hearing loss) and nephrotoxicity."
+            },
+            {
+                question: "Which antibiotic was restricted due to causing rare but lethal aplastic anaemia, but has seen resurgent use due to multi-drug resistance?",
+                options: [
+                    "Chloramphenicol",
+                    "Clindamycin",
+                    "Tobramycin",
+                    "Ofloxacin"
+                ],
+                correct: 0,
+                explanation: "Chloramphenicol causes aplastic anaemia. Although its toxicity restricted its use, it is used again for severe infections like Typhoid and Haemophilus meningitis due to resistance to other drugs."
+            },
+            {
+                question: "Clindamycin is highly effective against anaerobes, but its clinical use was curtailed due to strong association with which condition?",
+                options: [
+                    "Kidney stone formation",
+                    "Pseudomembranous Colitis (PMC)",
+                    "Gray Baby Syndrome",
+                    "Tendon rupture"
+                ],
+                correct: 1,
+                explanation: "Clindamycin alters intestinal flora, creating an environment for Clostridioides difficile overgrowth, leading to Pseudomembranous Colitis (PMC)."
+            },
+            {
+                question: "Cotrimoxazole (Septrin) consists of Trimethoprim combined with which drug class to synergistically inhibit folate metabolism?",
+                options: [
+                    "Macrolides",
+                    "Sulphonamides",
+                    "Aminoglycosides",
+                    "Fluoroquinolones"
+                ],
+                correct: 1,
+                explanation: "Cotrimoxazole (Septrin) combines a Sulphonamide with Trimethoprim. They block two sequential enzymes in bacterial folate synthesis."
+            },
+            {
+                question: "Which aminoglycoside is particularly noted for strong activity against Gentamicin-resistant Pseudomonas strains?",
+                options: [
+                    "Neomycin",
+                    "Streptomycin",
+                    "Tobramycin",
+                    "Nalidixic acid"
+                ],
+                correct: 2,
+                explanation: "Tobramycin, along with Amikacin and Netilmicin, is effective against gentamicin-resistant strains and has particularly good activity against Pseudomonas."
+            },
+            {
+                question: "What potential renal complication is associated with Sulphonamide administration?",
+                options: [
+                    "Stone formation in the urinary tract",
+                    "Acute glomorulonephritis",
+                    "Polycystic kidney rupture",
+                    "Renal cell carcinoma"
+                ],
+                correct: 0,
+                explanation: "Sulphonamides can precipitate in acidic urine, leading to crystalluria and urinary tract stone formation."
+            },
+            {
+                question: "What is the primary cellular target and mechanism of Quinolones and Fluoroquinolones?",
+                options: [
+                    "Inhibition of cell wall peptidoglycan synthesis",
+                    "Inhibition of DNA gyrase, preventing DNA coiling",
+                    "Binding 50S ribosome to inhibit translocation",
+                    "Disruption of cell membrane integrity"
+                ],
+                correct: 1,
+                explanation: "Quinolones and Fluoroquinolones inhibit bacterial DNA Gyrase (and Topoisomerase IV), preventing DNA coiling and supercoiling necessary for replication."
+            }
+        ];
+
+        /* -------------------------------------------------------------
+           MATCHING GAME DATA PAIRS
+           ------------------------------------------------------------- */
+        const matchPairsData = [
+            { id: 1, drug: "Nalidixic Acid", feature: "GNR & UTI only + Toxic CNS effects" },
+            { id: 2, drug: "Gentamicin", feature: "Requires blood level assays; Ototoxic & Nephrotoxic" },
+            { id: 3, drug: "Tetracycline", feature: "Staining of teeth; No children or pregnancy" },
+            { id: 4, drug: "Chloramphenicol", feature: "Aplastic Anaemia toxicity; used in Typhoid" },
+            { id: 5, drug: "Clindamycin", feature: "Anaerobe drug strongly linked to PMC" },
+            { id: 6, drug: "Sulphonamides", feature: "Folate inhibitor; cause urinary stones" },
+            { id: 7, drug: "Tobramycin", feature: "Good vs. Gentamicin-resistant Pseudomonas" },
+            { id: 8, drug: "Erythromycin", feature: "Macrolide good for children with RTIs" }
+        ];
+
+        /* -------------------------------------------------------------
+           GLOBAL APP STATE & INITIALIZATION
+           ------------------------------------------------------------- */
+        let activeRecallMask = false;
+        let currentFlashcardIdx = 0;
+        let flashcardFlipped = false;
+        let quizCurrentIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let matchSelectedDrug = null;
+        let matchSelectedTarget = null;
+        let matchScore = 0;
+
+        // Window onload initialization
+        window.onload = function() {
+            renderStudyCards();
+            renderFlashcard();
+            initMatchGame();
+            renderQuizQuestion();
+            renderMatrixTable();
+        };
+
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected view
+            const targetView = document.getElementById('view-' + tabId);
+            if (targetView) targetView.classList.remove('hidden');
+
+            // Style nav buttons
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-300', 'hover:text-white');
+            });
+            const activeNav = document.getElementById('tab-btn-' + tabId);
+            if (activeNav) {
+                activeNav.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+                activeNav.classList.remove('text-slate-300', 'hover:text-white');
+            }
+
+            // Mobile nav styling
+            document.querySelectorAll('.mobile-nav').forEach(btn => {
+                btn.classList.remove('text-brand-500');
+                btn.classList.add('text-slate-400');
+            });
+            const mobileNav = document.getElementById('mobile-tab-' + tabId);
+            if (mobileNav) {
+                mobileNav.classList.add('text-brand-500');
+                mobileNav.classList.remove('text-slate-400');
+            }
+        }
+
+        function toggleRecallMask() {
+            activeRecallMask = !activeRecallMask;
+            const btnText = document.getElementById('mask-btn-text');
+            const btn = document.getElementById('mask-toggle-btn');
+            
+            if (activeRecallMask) {
+                btnText.textContent = "ON";
+                btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                btn.classList.add('bg-emerald-500', 'hover:bg-emerald-600', 'text-white');
+            } else {
+                btnText.textContent = "OFF";
+                btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600', 'text-white');
+                btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+            }
+            renderStudyCards();
+        }
+
+        function renderStudyCards() {
+            const container = document.getElementById('study-cards-container');
+            const query = (document.getElementById('study-search')?.value || '').toLowerCase();
+            const filter = document.getElementById('spectrum-filter')?.value || 'all';
+
+            container.innerHTML = '';
+
+            const filteredData = antibioticData.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(query) ||
+                                      item.keyDrugs.some(d => d.toLowerCase().includes(query)) ||
+                                      item.indications.some(i => i.toLowerCase().includes(query)) ||
+                                      item.toxicities.some(t => t.toLowerCase().includes(query));
+
+                if (!matchesSearch) return false;
+
+                if (filter === 'broad') return item.spectrum === 'broad';
+                if (filter === 'narrow') return item.spectrum === 'narrow';
+                if (filter === 'bactericidal') return item.action === 'bactericidal';
+                if (filter === 'bacteriostatic') return item.action === 'bacteriostatic';
+
+                return true;
+            });
+
+            if (filteredData.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200">
+                        <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-500 font-semibold">No antibiotics matched your search filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const maskClass = activeRecallMask ? 'blur-recall' : '';
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden';
+                
+                const actionBadgeClass = item.action === 'bactericidal' 
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200' 
+                    : 'bg-amber-100 text-amber-800 border-amber-200';
+
+                card.innerHTML = `
+                    <div class="p-5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600 font-mono">${item.category}</span>
+                                <h3 class="text-lg font-bold text-slate-900 leading-tight">${item.title}</h3>
+                            </div>
+                            <span class="text-xs px-2.5 py-1 rounded-full border font-bold ${actionBadgeClass} capitalize shrink-0">
+                                ${item.action}
+                            </span>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs space-y-1.5">
+                            <div><strong class="text-slate-700">Mechanism:</strong> <span class="${maskClass}">${item.mechanism}</span></div>
+                            <div><strong class="text-slate-700">Drugs:</strong> ${item.keyDrugs.map(d => `<span class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-semibold text-slate-800">${d}</span>`).join(' ')}</div>
+                            <div><strong class="text-slate-700">Spectrum:</strong> ${item.spectrumDetail}</div>
+                        </div>
+
+                        <div class="space-y-2 text-xs">
+                            <div>
+                                <span class="font-bold text-slate-700 block mb-1"><i class="fa-solid fa-bullseye text-brand-500 mr-1"></i> Key Indications:</span>
+                                <ul class="list-disc list-inside text-slate-600 space-y-0.5 pl-1">
+                                    ${item.indications.map(ind => `<li><span class="${maskClass}">${ind}</span></li>`).join('')}
+                                </ul>
+                            </div>
+
+                            <div>
+                                <span class="font-bold text-rose-700 block mb-1"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1"></i> Toxicities / Side Effects:</span>
+                                <ul class="list-disc list-inside text-rose-600 space-y-0.5 pl-1">
+                                    ${item.toxicities.map(tox => `<li><span class="font-medium ${maskClass}">${tox}</span></li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+                        <span class="truncate pr-2"><i class="fa-solid fa-star text-amber-400 mr-1"></i> <span class="${maskClass}">${item.specialNotes}</span></span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterStudyCards() {
+            renderStudyCards();
+        }
+
+        function renderFlashcard() {
+            const cardData = flashcardsDeck[currentFlashcardIdx];
+            const counter = document.getElementById('flashcard-counter');
+            counter.textContent = `Card ${currentFlashcardIdx + 1} / ${flashcardsDeck.length}`;
+
+            document.getElementById('fc-category-badge').textContent = cardData.category;
+            document.getElementById('fc-front-title').textContent = cardData.title;
+            document.getElementById('fc-front-subtitle').textContent = cardData.prompt;
+            
+            document.getElementById('fc-back-title').textContent = cardData.title;
+            document.getElementById('fc-type-badge').textContent = cardData.type;
+            document.getElementById('fc-back-content').innerHTML = cardData.content;
+
+            // Ensure card is back to front on render
+            const inner = document.getElementById('flashcard-inner');
+            inner.classList.remove('rotate-y-180');
+            flashcardFlipped = false;
+        }
+
+        function flipCard() {
+            const inner = document.getElementById('flashcard-inner');
+            flashcardFlipped = !flashcardFlipped;
+            if (flashcardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextFlashcard() {
+            currentFlashcardIdx = (currentFlashcardIdx + 1) % flashcardsDeck.length;
+            renderFlashcard();
+        }
+
+        function prevFlashcard() {
+            currentFlashcardIdx = (currentFlashcardIdx - 1 + flashcardsDeck.length) % flashcardsDeck.length;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = flashcardsDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcardsDeck[i], flashcardsDeck[j]] = [flashcardsDeck[j], flashcardsDeck[i]];
+            }
+            currentFlashcardIdx = 0;
+            renderFlashcard();
+        }
+
+        function markCardMastery(isKnown) {
+            nextFlashcard();
+        }
+
+        function initMatchGame() {
+            matchSelectedDrug = null;
+            matchSelectedTarget = null;
+            matchScore = 0;
+            document.getElementById('match-score').textContent = '0';
+            document.getElementById('match-total').textContent = matchPairsData.length;
+
+            const drugsList = document.getElementById('match-drugs-list');
+            const targetsList = document.getElementById('match-targets-list');
+
+            drugsList.innerHTML = '';
+            targetsList.innerHTML = '';
+
+            // Shuffle drugs & features separately
+            const shuffledDrugs = [...matchPairsData].sort(() => Math.random() - 0.5);
+            const shuffledTargets = [...matchPairsData].sort(() => Math.random() - 0.5);
+
+            shuffledDrugs.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-drug-${item.id}`;
+                btn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-800 text-sm shadow-sm transition flex items-center justify-between group';
+                btn.onclick = () => selectMatchDrug(item.id);
+                btn.innerHTML = `
+                    <span>${item.drug}</span>
+                    <i class="fa-solid fa-circle-dot text-slate-300 group-hover:text-brand-500 transition"></i>
+                `;
+                drugsList.appendChild(btn);
+            });
+
+            shuffledTargets.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-target-${item.id}`;
+                btn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700 text-xs sm:text-sm shadow-sm transition flex items-center justify-between group';
+                btn.onclick = () => selectMatchTarget(item.id);
+                btn.innerHTML = `
+                    <i class="fa-solid fa-circle-dot text-slate-300 group-hover:text-brand-500 transition mr-2"></i>
+                    <span>${item.feature}</span>
+                `;
+                targetsList.appendChild(btn);
+            });
+        }
+
+        function selectMatchDrug(id) {
+            // Reset previous selected drug styling
+            if (matchSelectedDrug !== null) {
+                const prev = document.getElementById(`match-drug-${matchSelectedDrug}`);
+                if (prev && !prev.disabled) prev.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-800 text-sm shadow-sm transition flex items-center justify-between group';
+            }
+
+            matchSelectedDrug = id;
+            const current = document.getElementById(`match-drug-${id}`);
+            if (current) {
+                current.className = 'w-full text-left p-3.5 rounded-xl border-2 border-brand-500 bg-brand-50 font-bold text-brand-900 text-sm shadow-md transition flex items-center justify-between';
+            }
+
+            checkMatch();
+        }
+
+        function selectMatchTarget(id) {
+            if (matchSelectedTarget !== null) {
+                const prev = document.getElementById(`match-target-${matchSelectedTarget}`);
+                if (prev && !prev.disabled) prev.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700 text-xs sm:text-sm shadow-sm transition flex items-center justify-between group';
+            }
+
+            matchSelectedTarget = id;
+            const current = document.getElementById(`match-target-${id}`);
+            if (current) {
+                current.className = 'w-full text-left p-3.5 rounded-xl border-2 border-brand-500 bg-brand-50 font-medium text-brand-900 text-xs sm:text-sm shadow-md transition flex items-center justify-between';
+            }
+
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (matchSelectedDrug !== null && matchSelectedTarget !== null) {
+                const drugBtn = document.getElementById(`match-drug-${matchSelectedDrug}`);
+                const targetBtn = document.getElementById(`match-target-${matchSelectedTarget}`);
+
+                if (matchSelectedDrug === matchSelectedTarget) {
+                    // Correct Match
+                    matchScore++;
+                    document.getElementById('match-score').textContent = matchScore;
+
+                    drugBtn.className = 'w-full text-left p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 font-bold text-sm opacity-60 cursor-not-allowed flex items-center justify-between';
+                    targetBtn.className = 'w-full text-left p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 font-medium text-xs sm:text-sm opacity-60 cursor-not-allowed flex items-center justify-between';
+
+                    drugBtn.disabled = true;
+                    targetBtn.disabled = true;
+
+                    matchSelectedDrug = null;
+                    matchSelectedTarget = null;
+
+                    if (matchScore === matchPairsData.length) {
+                        setTimeout(() => {
+                            alert("🎉 Excellent! You matched all antibiotics with their toxicities and features!");
+                        }, 300);
+                    }
+                } else {
+                    // Incorrect Match
+                    drugBtn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-sm shadow-md animate-pulse';
+                    targetBtn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-medium text-xs sm:text-sm shadow-md animate-pulse';
+
+                    setTimeout(() => {
+                        if (!drugBtn.disabled) drugBtn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-800 text-sm shadow-sm transition flex items-center justify-between group';
+                        if (!targetBtn.disabled) targetBtn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700 text-xs sm:text-sm shadow-sm transition flex items-center justify-between group';
+                        matchSelectedDrug = null;
+                        matchSelectedTarget = null;
+                    }, 800);
+                }
+            }
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = quizQuestions[quizCurrentIdx];
+
+            document.getElementById('quiz-question-num').textContent = `Question ${quizCurrentIdx + 1} of ${quizQuestions.length}`;
+            document.getElementById('quiz-score-display').textContent = `Score: ${quizScore}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((quizCurrentIdx + 1) / quizQuestions.length) * 100}%`;
+
+            document.getElementById('quiz-question-text').textContent = q.question;
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            const explanationBox = document.getElementById('quiz-explanation');
+            explanationBox.classList.add('hidden');
+
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-medium text-sm transition flex items-start gap-3 group';
+                btn.onclick = () => selectQuizAnswer(idx);
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-slate-100 group-hover:bg-brand-500 group-hover:text-white text-slate-600 flex items-center justify-center font-bold text-xs shrink-0 transition">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="mt-0.5">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizAnswer(selectedIndex) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[quizCurrentIdx];
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const buttons = optionsContainer.children;
+
+            if (selectedIndex === q.correct) {
+                quizScore++;
+                document.getElementById('quiz-score-display').textContent = `Score: ${quizScore}`;
+                buttons[selectedIndex].className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold text-sm flex items-start gap-3';
+            } else {
+                buttons[selectedIndex].className = 'w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold text-sm flex items-start gap-3';
+                buttons[q.correct].className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold text-sm flex items-start gap-3';
+            }
+
+            // Disable all buttons
+            for (let btn of buttons) {
+                btn.disabled = true;
+            }
+
+            // Show explanation
+            const explanationBox = document.getElementById('quiz-explanation');
+            explanationBox.classList.remove('hidden');
+            if (selectedIndex === q.correct) {
+                explanationBox.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm mb-6';
+                explanationBox.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Correct!</strong> ${q.explanation}`;
+            } else {
+                explanationBox.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm mb-6';
+                explanationBox.innerHTML = `<strong><i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> Incorrect.</strong> ${q.explanation}`;
+            }
+
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (quizCurrentIdx < quizQuestions.length - 1) {
+                quizCurrentIdx++;
+                renderQuizQuestion();
+            } else {
+                // End of quiz
+                const optionsContainer = document.getElementById('quiz-options-container');
+                optionsContainer.innerHTML = '';
+                document.getElementById('quiz-question-text').textContent = `🎉 Quiz Complete! Final Score: ${quizScore} / ${quizQuestions.length}`;
+                document.getElementById('quiz-explanation').className = 'p-6 rounded-xl border border-purple-200 bg-purple-50 text-purple-900 text-center text-base font-bold';
+                document.getElementById('quiz-explanation').innerHTML = quizScore >= 8 
+                    ? 'Outstanding performance! You have mastered these antibiotic key concepts!' 
+                    : 'Good effort! Review the Study Notes and Flashcards to solidify your knowledge.';
+                document.getElementById('quiz-next-btn').classList.add('hidden');
+            }
+        }
+
+        function restartQuiz() {
+            quizCurrentIdx = 0;
+            quizScore = 0;
+            renderQuizQuestion();
+        }
+
+        function renderMatrixTable() {
+            const tbody = document.getElementById('matrix-table-body');
+            tbody.innerHTML = '';
+
+            antibioticData.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = idx % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/60 hover:bg-slate-100/60';
+                
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-slate-900">
+                        ${item.title}
+                        <span class="block text-[11px] text-slate-400 font-normal font-mono">${item.keyDrugs.join(', ')}</span>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${item.mechanism}</td>
+                    <td class="py-3 px-4 text-xs">
+                        <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold ${item.action === 'bactericidal' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} mb-1">
+                            ${item.action}
+                        </span>
+                        <div class="text-slate-600">${item.spectrumDetail}</div>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-700">
+                        <ul class="list-disc list-inside">
+                            ${item.indications.map(i => `<li>${i}</li>`).join('')}
+                        </ul>
+                    </td>
+                    <td class="py-3 px-4 text-xs font-semibold text-rose-600">
+                        <ul class="list-disc list-inside">
+                            ${item.toxicities.map(t => `<li>${t}</li>`).join('')}
+                        </ul>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600 italic">
+                        ${item.specialNotes}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
